@@ -1,0 +1,133 @@
+﻿.product-page{
+  padding-top:20px;
+}
+
+.product-shell{
+  display:grid;
+  grid-template-columns:1.1fr .9fr;
+  gap:24px;
+  align-items:start;
+}
+
+.product-actions{
+  display:flex;
+  gap:10px;
+  align-items:center;
+}
+
+.gallery{
+  display:grid;
+  gap:12px;
+}
+
+.main-image{
+  height:420px;
+  border-radius:20px;
+  border:1px solid var(--line);
+  background:#fff;
+  background-size:cover;
+  background-position:center;
+  box-shadow:var(--shadow);
+}
+
+.thumbs{
+  display:grid;
+  grid-template-columns:repeat(4,1fr);
+  gap:10px;
+}
+
+.thumb{
+  height:90px;
+  border-radius:14px;
+  border:1px solid var(--line);
+  background:#fff;
+  background-size:cover;
+  background-position:center;
+  cursor:pointer;
+  transition:transform .15s ease, box-shadow .15s ease, border-color .15s ease;
+}
+
+.thumb:hover{
+  transform:translateY(-2px);
+  box-shadow:0 10px 20px rgba(0,0,0,.08);
+}
+
+.thumb.active{
+  border-color:var(--accent2);
+  box-shadow:0 10px 20px rgba(0,0,0,.12);
+}
+
+.details{
+  background:#fff;
+  border:1px solid var(--line);
+  border-radius:20px;
+  padding:20px;
+}
+
+.kicker{
+  display:inline-block;
+  font-size:12px;
+  letter-spacing:.08em;
+  text-transform:uppercase;
+  color:#6b6b6b;
+  margin-bottom:8px;
+}
+
+.details h1{
+  margin:0 0 8px 0;
+  font-size:28px;
+}
+
+.meta{
+  color:var(--muted);
+  margin-bottom:10px;
+}
+
+.details .price{
+  font-size:24px;
+  font-weight:900;
+  margin-bottom:12px;
+}
+
+.desc{
+  color:#4a4a4a;
+  margin-bottom:16px;
+}
+
+.cta-row{
+  display:flex;
+  gap:10px;
+  margin-bottom:16px;
+}
+
+.specs{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:10px;
+}
+
+.spec{
+  padding:10px;
+  border:1px solid var(--line);
+  border-radius:12px;
+  background:#fafafa;
+  font-size:13px;
+}
+
+@media (max-width:900px){
+  .product-shell{
+    grid-template-columns:1fr;
+  }
+  .main-image{
+    height:320px;
+  }
+}
+
+@media (max-width:600px){
+  .thumbs{
+    grid-template-columns:repeat(2,1fr);
+  }
+  .product-actions{
+    flex-wrap:wrap;
+  }
+}
