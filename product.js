@@ -39,7 +39,7 @@ const shippingEl = document.getElementById("shipping");
 const totalEl = document.getElementById("total");
 const checkoutBtn = document.getElementById("checkoutBtn");
 
-const demoImages = buildDemoImages(product);
+const demoImages = [];
 
 renderProduct();
 renderCartBadge();
@@ -73,31 +73,21 @@ function renderProduct() {
   if (prodMeta) prodMeta.textContent = `${product.brand} • ${product.desc || ""}`;
   if (prodPrice) prodPrice.textContent = money(product.price);
   if (prodDesc) {
-    prodDesc.textContent =
-      product.category === "clothes"
-        ? "Soft, premium fabric with an everyday fit. Easy to style and built for comfort."
-        : "Clean design, smooth performance, and excellent value. Tested and ready for daily use.";
+    prodDesc.textContent = product.desc || "";
   }
   if (prodCategory) {
-    prodCategory.textContent = product.category === "clothes" ? "Clothing" : "Tech";
+    prodCategory.textContent = product.category || "";
   }
 
   if (prodSpecs) {
-    const specs = product.category === "clothes"
-      ? [
-          "Material: Cotton blend",
-          "Fit: Regular",
-          "Care: Machine wash",
-          "Color: Neutral",
-        ]
-      : [
-          `Storage: ${product.desc || "N/A"}`,
-          "Condition: Pre-owned",
-          "Warranty: 30 days",
-          "Network: Unlocked",
-        ];
-
-    prodSpecs.innerHTML = specs.map((s) => `<div class="spec">${s}</div>`).join("");
+    const specs = [];
+    if (product.storage) specs.push(`Storage: ${product.storage}`);
+    if (product.condition) specs.push(`Condition: ${product.condition}`);
+    if (product.size) specs.push(`Size: ${product.size}`);
+    if (product.color) specs.push(`Color: ${product.color}`);
+    if (product.warranty) specs.push(`Warranty: ${product.warranty}`);
+    if (product.network) specs.push(`Network: ${product.network}`);
+    prodSpecs.innerHTML = specs.length > 0 ? specs.map((s) => `<div class="spec">${escapeHtml(s)}</div>`).join("") : "";
   }
 
   renderGallery();
@@ -105,10 +95,18 @@ function renderProduct() {
 
 function renderGallery() {
   if (!mainImage || !thumbs) return;
-  mainImage.style.backgroundImage = `url('${demoImages[0]}')`;
+  const images = getProductImages(product);
   thumbs.innerHTML = "";
+  if (images.length === 0) {
+    mainImage.style.backgroundImage = "";
+    mainImage.textContent = "No image";
+    return;
+  }
 
-  demoImages.forEach((src, idx) => {
+  mainImage.textContent = "";
+  mainImage.style.backgroundImage = `url('${images[0]}')`;
+
+  images.forEach((src, idx) => {
     const t = document.createElement("div");
     t.className = "thumb" + (idx === 0 ? " active" : "");
     t.style.backgroundImage = `url('${src}')`;
@@ -122,13 +120,23 @@ function renderGallery() {
 }
 
 function buildDemoImages(p) {
-  const base = p && p.category === "clothes" ? "#f3b6c6" : "#111111";
-  return [
-    svgDataUrl(`${p?.name || "Product"}`, base, "#ffffff"),
-    svgDataUrl("Detail 01", "#f8d2dc", "#111111"),
-    svgDataUrl("Detail 02", "#ffffff", "#111111"),
-    svgDataUrl("Detail 03", "#f3b6c6", "#111111"),
-  ];
+  return [];
+}
+
+function getProductImages(p) {
+  if (!p) return [];
+  return [p.image_1, p.image_2, p.image_3].filter(Boolean).map(resolveImage);
+}
+
+function resolveImage(url) {
+  if (!url) return "";
+  if (url.startsWith("http://") || url.startsWith("https://") || url.startsWith("/")) {
+    return url;
+  }
+  if (url.startsWith("uploads/")) {
+    return url;
+  }
+  return url;
 }
 
 function svgDataUrl(text, bg, fg) {

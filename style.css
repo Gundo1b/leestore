@@ -8,8 +8,9 @@
   --muted:#6b6b6b;
   --text:#0b0b0b;
   --line:#eeeeee;
-  --accent:#f3b6c6; /* soft blush pink */
-  --accent2:#0b0b0b; /* black */
+  --accent:#f49ac2; /* vivid pink */
+  --accent2:#7a2dd0; /* purple */
+  --accent3:#3c0f6f; /* deep purple */
   --danger:#e44d6f;
   --radius:16px;
   --shadow:0 12px 35px rgba(0,0,0,.12);
@@ -20,8 +21,8 @@ html,body{
   margin:0;
   font-family:system-ui,-apple-system,Segoe UI,Roboto,Arial;
   background:
-    radial-gradient(900px 520px at 0% -10%, rgba(243,182,198,.35), transparent 60%),
-    radial-gradient(900px 520px at 100% 0%, rgba(0,0,0,.06), transparent 60%),
+    radial-gradient(900px 520px at 0% -10%, rgba(244,154,194,.35), transparent 60%),
+    radial-gradient(900px 520px at 100% 0%, rgba(122,45,208,.20), transparent 60%),
     var(--bg);
   color:var(--text);
 }
@@ -77,14 +78,14 @@ html,body{
 .btn:hover{background:#f7f7f7}
 .btn.primary{
   border:none;
-  background:var(--accent2);
+  background:linear-gradient(135deg,var(--accent2),var(--accent3));
   color:#ffffff;
 }
 .btn.cart{display:flex;gap:10px;align-items:center}
 
 .pill{
-  background:rgba(243,182,198,.35);
-  border:1px solid rgba(243,182,198,.7);
+  background:rgba(244,154,194,.35);
+  border:1px solid rgba(244,154,194,.7);
   border-radius:999px;
   padding:2px 8px;
   font-weight:800;
@@ -112,7 +113,7 @@ html,body{
   padding:20px;
   display:flex;
   align-items:flex-end;
-  background:linear-gradient(135deg,rgba(243,182,198,.6),rgba(0,0,0,.08));
+  background:linear-gradient(135deg,rgba(244,154,194,.65),rgba(122,45,208,.18));
   position:relative;
 }
 
@@ -199,6 +200,7 @@ html,body{
   gap:12px;
 }
 
+
 .chips{display:flex;gap:10px}
 .chip{
   padding:8px 14px;
@@ -208,8 +210,8 @@ html,body{
   cursor:pointer;
 }
 .chip.active{
-  background:rgba(243,182,198,.35);
-  border-color:rgba(243,182,198,.7);
+  background:rgba(244,154,194,.35);
+  border-color:rgba(244,154,194,.7);
 }
 
 .sort select{
@@ -241,7 +243,7 @@ html,body{
   align-items:center;
   justify-content:center;
   font-size:48px;
-  background:linear-gradient(135deg,rgba(243,182,198,.45),rgba(0,0,0,.04));
+  background:linear-gradient(135deg,rgba(244,154,194,.45),rgba(122,45,208,.12));
 }
 
 .badge{
@@ -250,7 +252,7 @@ html,body{
   font-size:12px;
   padding:4px 8px;
   border-radius:999px;
-  background:rgba(0,0,0,.65);
+  background:rgba(122,45,208,.85);
   color:#fff;
 }
 

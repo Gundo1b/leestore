@@ -1,4 +1,4 @@
-// =========================
+﻿// =========================
 // UrbanCart — FULL app.js
 // Clothes + iPhones + Apple Watches (all in "phones" category to match your current UI)
 // =========================
@@ -6,6 +6,8 @@
 // ====== DATA ======
 const bannersData = window.BANNERS || [];
 const products = window.PRODUCTS || [];
+const categories = window.CATEGORIES || [];
+const categoryMap = new Map(categories.map((c) => [c.slug, c]));
 
 // ====== STORAGE ======
 let storageAvailable = false;
@@ -34,10 +36,12 @@ const slidesEl = document.getElementById("slides");
 const dotsEl = document.getElementById("dots");
 const prevSlideBtn = document.getElementById("prevSlide");
 const nextSlideBtn = document.getElementById("nextSlide");
+const categoryBannersEl = document.getElementById("categoryBanners");
 
 const gridEl = document.getElementById("grid");
 const sectionTitleEl = document.getElementById("sectionTitle");
 
+const chipsEl = document.getElementById("chips");
 const searchInput = document.getElementById("searchInput");
 const clearSearchBtn = document.getElementById("clearSearch");
 const sortSelect = document.getElementById("sortSelect");
@@ -57,22 +61,30 @@ const checkoutBtn = document.getElementById("checkoutBtn");
 // ====== INIT ======
 if (yearEl) yearEl.textContent = new Date().getFullYear();
 
-renderSlider();
-bindCategoryButtons();
-bindChips();
+renderCategories();
+if (bannersData.length > 0) {
+  renderSlider();
+}
 bindSearchAndSort();
 renderProducts();
 renderCartBadge();
 
 // Auto slide
-let auto = setInterval(() => goToSlide(state.slideIndex + 1), 4500);
+let auto = null;
+if (bannersData.length > 1) {
+  auto = setInterval(() => goToSlide(state.slideIndex + 1), 4500);
+}
 
 // Pause on hover
 const sliderEl = document.getElementById("slider");
 if (sliderEl) {
-  sliderEl.addEventListener("mouseenter", () => clearInterval(auto));
+  sliderEl.addEventListener("mouseenter", () => {
+    if (auto) clearInterval(auto);
+  });
   sliderEl.addEventListener("mouseleave", () => {
-    auto = setInterval(() => goToSlide(state.slideIndex + 1), 4500);
+    if (bannersData.length > 1) {
+      auto = setInterval(() => goToSlide(state.slideIndex + 1), 4500);
+    }
   });
 }
 
@@ -86,7 +98,14 @@ function renderSlider() {
   bannersData.forEach((b, idx) => {
     const slide = document.createElement("div");
     slide.className = "slide";
-    slide.style.backgroundImage = b.bg || "linear-gradient(135deg, rgba(124,92,255,.35), rgba(0,0,0,.0))";
+
+    if (b.image_url) {
+      slide.style.backgroundImage = `url('${b.image_url}')`;
+      slide.style.backgroundSize = "cover";
+      slide.style.backgroundPosition = "center";
+    } else {
+      slide.style.backgroundImage = b.bg || "linear-gradient(135deg, rgba(124,92,255,.35), rgba(0,0,0,.0))";
+    }
 
     slide.innerHTML = `
       <div class="slide-content">
@@ -123,6 +142,7 @@ function renderSlider() {
 
 function goToSlide(n) {
   const max = bannersData.length;
+  if (max === 0) return;
   state.slideIndex = (n % max + max) % max; // wrap
   updateSlide();
 }
@@ -134,16 +154,62 @@ function updateSlide() {
 }
 
 // ====== FILTER / SORT / SEARCH ======
-function bindCategoryButtons() {
-  document.querySelectorAll(".cat-banner").forEach((btn) => {
-    btn.addEventListener("click", () => setFilter(btn.dataset.cat));
-  });
-}
+function renderCategories() {
+  if (categoryBannersEl) {
+    categoryBannersEl.innerHTML = "";
+    if (categories.length > 0) {
+      const allBtn = document.createElement("button");
+      allBtn.className = "cat-banner";
+      allBtn.dataset.cat = "all";
+      allBtn.innerHTML = `
+        <div class="cat-title">Shop All</div>
+        <div class="cat-sub">Everything in one place</div>
+      `;
+      categoryBannersEl.appendChild(allBtn);
+    }
 
-function bindChips() {
-  document.querySelectorAll(".chip").forEach((chip) => {
-    chip.addEventListener("click", () => setFilter(chip.dataset.cat));
-  });
+    categories.forEach((c) => {
+      const btn = document.createElement("button");
+      btn.className = "cat-banner";
+      btn.dataset.cat = c.slug;
+      btn.innerHTML = `
+        <div class="cat-title">${escapeHtml(c.name)}</div>
+        <div class="cat-sub">Browse ${escapeHtml(c.name)}</div>
+      `;
+      categoryBannersEl.appendChild(btn);
+    });
+
+    categoryBannersEl.addEventListener("click", (e) => {
+      const btn = e.target.closest(".cat-banner");
+      if (!btn) return;
+      setFilter(btn.dataset.cat || "all");
+    });
+  }
+
+  if (chipsEl) {
+    chipsEl.innerHTML = "";
+    if (categories.length > 0) {
+      const allChip = document.createElement("button");
+      allChip.className = "chip active";
+      allChip.dataset.cat = "all";
+      allChip.textContent = "All";
+      chipsEl.appendChild(allChip);
+    }
+
+    categories.forEach((c) => {
+      const chip = document.createElement("button");
+      chip.className = "chip";
+      chip.dataset.cat = c.slug;
+      chip.textContent = c.name;
+      chipsEl.appendChild(chip);
+    });
+
+    chipsEl.addEventListener("click", (e) => {
+      const chip = e.target.closest(".chip");
+      if (!chip) return;
+      setFilter(chip.dataset.cat || "all");
+    });
+  }
 }
 
 function bindSearchAndSort() {
@@ -178,10 +244,12 @@ function setFilter(cat) {
 
   // title
   if (sectionTitleEl) {
-    sectionTitleEl.textContent =
-      cat === "clothes" ? "Clothes" :
-      cat === "phones" ? "Phones & Watches" :
-      "Featured Products";
+    if (cat === "all") {
+      sectionTitleEl.textContent = "Featured Products";
+    } else {
+      const c = categoryMap.get(cat);
+      sectionTitleEl.textContent = c ? c.name : "Products";
+    }
   }
 
   renderProducts();
@@ -233,7 +301,7 @@ function renderProducts() {
     card.className = "card";
     card.addEventListener("click", (e) => {
       if (e.target.closest("[data-add]")) return;
-      window.location.href = `product.html?id=${encodeURIComponent(p.id)}`;
+      window.location.href = `product.php?id=${encodeURIComponent(p.id)}`;
     });
     card.innerHTML = `
       <div class="card-media" style="position:relative;">
@@ -252,7 +320,7 @@ function renderProducts() {
 
     const media = card.querySelector(".card-media");
     if (media) {
-      const img = buildDemoCardImage(p);
+      const img = p.image_1 ? resolveImage(p.image_1) : buildDemoCardImage(p);
       media.style.backgroundImage = `url('${img}')`;
       media.style.backgroundSize = "cover";
       media.style.backgroundPosition = "center";
@@ -283,6 +351,17 @@ function svgDataUrl(text, bg, fg) {
   <text x="50%" y="50%" font-family="Arial, sans-serif" font-size="36" fill="${fg}" text-anchor="middle">${safeText}</text>
 </svg>`;
   return "data:image/svg+xml;utf8," + encodeURIComponent(svg);
+}
+
+function resolveImage(url) {
+  if (!url) return "";
+  if (url.startsWith("http://") || url.startsWith("https://") || url.startsWith("/")) {
+    return url;
+  }
+  if (url.startsWith("uploads/")) {
+    return url;
+  }
+  return url;
 }
 
 // ====== CART ======
@@ -410,7 +489,11 @@ function renderCart() {
 
 function saveCart() {
   if (!storageAvailable) return;
-  window.localStorage.setItem("urbancart_cart", JSON.stringify(state.cart));
+  try {
+    window.localStorage.setItem("urbancart_cart", JSON.stringify(state.cart));
+  } catch {
+    storageAvailable = false;
+  }
 }
 
 function loadCart() {
@@ -418,6 +501,7 @@ function loadCart() {
   try {
     return JSON.parse(window.localStorage.getItem("urbancart_cart")) || {};
   } catch {
+    storageAvailable = false;
     return {};
   }
 }

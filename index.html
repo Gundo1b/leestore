@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-  <title>Leeshop | Clothes & Phones</title>
+  <title>Leeshop</title>
 
   <!-- CSS -->
   <link rel="stylesheet" href="style.css" />
@@ -40,24 +40,7 @@
 
       <div class="dots" id="dots"></div>
     </div>
-
-    <!-- Category banners -->
-    <div class="category-banners">
-      <button class="cat-banner" data-cat="all">
-        <div class="cat-title">Shop All</div>
-        <div class="cat-sub">Everything in one place</div>
-      </button>
-
-      <button class="cat-banner" data-cat="clothes">
-        <div class="cat-title">Clothes</div>
-        <div class="cat-sub">Hoodies, jeans, tees</div>
-      </button>
-
-      <button class="cat-banner" data-cat="phones">
-        <div class="cat-title">Phones & Watches</div>
-        <div class="cat-sub">iPhones & Apple Watches</div>
-      </button>
-    </div>
+    <div class="category-banners" id="categoryBanners"></div>
   </section>
 
   <!-- ================= MAIN CONTENT ================= -->
@@ -65,19 +48,14 @@
 
     <!-- Filters -->
     <section class="controls">
-      <div class="chips">
-        <button class="chip active" data-cat="all">All</button>
-        <button class="chip" data-cat="clothes">Clothes</button>
-        <button class="chip" data-cat="phones">Phones & Watches</button>
-      </div>
-
+      <div class="chips" id="chips"></div>
       <div class="sort">
         <label for="sortSelect">Sort</label>
         <select id="sortSelect">
           <option value="featured">Featured</option>
-          <option value="price-asc">Price: Low → High</option>
-          <option value="price-desc">Price: High → Low</option>
-          <option value="name-asc">Name: A → Z</option>
+          <option value="price-asc">Price: Low ??? High</option>
+          <option value="price-desc">Price: High ??? Low</option>
+          <option value="name-asc">Name: A ??? Z</option>
         </select>
       </div>
     </section>
